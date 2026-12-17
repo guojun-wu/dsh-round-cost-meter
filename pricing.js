@@ -50,20 +50,34 @@ const PRO_USD = Object.freeze({
   peak: Object.freeze({ cacheHit: 0.044, cacheMiss: 1.32, output: 3.96 }),
 });
 
-/** Default route prices. Keys are exact `provider/model` route ids. */
+const FLASH_MODELS = Object.freeze([
+  'deepseek-flash',
+  'deepseek-v4-flash',
+  'deepseek-v4-flash-vision-exp',
+]);
+
+function buildDefaultPrices(flash, pro) {
+  const prices = {};
+  // Defaults are keyed by model id so the same DeepSeek model is priced the
+  // same way through `deepseek-official`, `deepseek-account` and other routes.
+  // A user-supplied `provider/model` entry is checked first as a more precise
+  // override.
+  for (const model of FLASH_MODELS) {
+    prices[model] = flash;
+  }
+  prices['deepseek-v4-pro'] = pro;
+  return Object.freeze(prices);
+}
+
+/**
+ * Default model prices. A configured `provider/model` entry takes priority
+ * over these bare model keys, which price DeepSeek model ids regardless of
+ * the mounted provider route (for example `deepseek-account` instead of
+ * `deepseek-official`).
+ */
 export const DEFAULT_PRICES = Object.freeze({
-  CNY: Object.freeze({
-    'deepseek-official/deepseek-flash': FLASH_CNY,
-    'deepseek-official/deepseek-v4-flash': FLASH_CNY,
-    'deepseek-official/deepseek-v4-flash-vision-exp': FLASH_CNY,
-    'deepseek-official/deepseek-v4-pro': PRO_CNY,
-  }),
-  USD: Object.freeze({
-    'deepseek-official/deepseek-flash': FLASH_USD,
-    'deepseek-official/deepseek-v4-flash': FLASH_USD,
-    'deepseek-official/deepseek-v4-flash-vision-exp': FLASH_USD,
-    'deepseek-official/deepseek-v4-pro': PRO_USD,
-  }),
+  CNY: buildDefaultPrices(FLASH_CNY, PRO_CNY),
+  USD: buildDefaultPrices(FLASH_USD, PRO_USD),
 });
 
 const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000;
@@ -86,10 +100,10 @@ export function resolvePricingConfig(input) {
   }
   if (raw.prices !== null && typeof raw.prices === 'object' && !Array.isArray(raw.prices)) {
     for (const [key, value] of Object.entries(raw.prices)) {
-      const routeKey = normalizeRouteKey(key);
+      const priceKey = normalizePriceKey(key);
       const rate = normalizePrice(value);
-      if (routeKey && rate) {
-        prices.set(routeKey, rate);
+      if (priceKey && rate) {
+        prices.set(priceKey, rate);
       } else {
         console.warn(`[token-cost-meter] Ignoring invalid config.prices entry "${key}".`);
       }
@@ -355,11 +369,10 @@ function roundToCents(amount) {
   return Math.floor(amount * 100 + 0.5 + 1e-9);
 }
 
-function normalizeRouteKey(key) {
+function normalizePriceKey(key) {
   if (typeof key !== 'string') return null;
   const trimmed = key.trim();
-  const slash = trimmed.indexOf('/');
-  if (slash <= 0 || slash === trimmed.length - 1) return null;
+  if (trimmed === '' || /\s/.test(trimmed) || trimmed.startsWith('/') || trimmed.endsWith('/')) return null;
   return trimmed;
 }
 
@@ -383,8 +396,14 @@ function isRate(value) {
 }
 
 function lookupRate(pricing, provider, model, time) {
-  if (typeof provider !== 'string' || typeof model !== 'string' || provider === '' || model === '') return null;
-  const price = pricing.prices.get(`${provider}/${model}`);
+  if (typeof model !== 'string' || model === '') return null;
+  // An exact provider/model override wins. Then fall back to the bare model
+  // id, so DeepSeek account sessions and other routes serving the same model
+  // are still priced correctly.
+  const exact = typeof provider === 'string' && provider !== ''
+    ? pricing.prices.get(`${provider}/${model}`)
+    : undefined;
+  const price = exact ?? pricing.prices.get(model);
   if (price === undefined) return null;
   const tier = isPeakTime(time, pricing.holidays) ? 'peak' : 'off-peak';
   return { tier, rates: tier === 'peak' ? price.peak : price.offPeak };

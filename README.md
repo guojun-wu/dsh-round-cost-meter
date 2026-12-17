@@ -23,23 +23,23 @@
 
 ```sh
 # 默认 Web profile
-dsh plugin --profile web add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz
+dsh plugin --profile web add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz
 
 # 桌面版 Desktop profile
-dsh plugin --profile desktop add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz
+dsh plugin --profile desktop add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz
 ```
 
 如果 `cdn.jsdelivr.net` 也不可用，可以把域名换成下面任一镜像（文件相同）：
 
-- `gcore.jsdelivr.net`：`https://gcore.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
-- `testingcf.jsdelivr.net`：`https://testingcf.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
-- `gh-proxy.com`：`https://gh-proxy.com/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
-- `gh-proxy.org`：`https://gh-proxy.org/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
+- `gcore.jsdelivr.net`：`https://gcore.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz`
+- `testingcf.jsdelivr.net`：`https://testingcf.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz`
+- `gh-proxy.com`：`https://gh-proxy.com/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz`
+- `gh-proxy.org`：`https://gh-proxy.org/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz`
 
-也可以先手动下载 `dsh-round-cost-meter-1.0.1.tgz`，再执行本地安装：
+也可以先手动下载 `dsh-round-cost-meter-1.0.2.tgz`，再执行本地安装：
 
 ```sh
-dsh plugin --profile desktop add ./dsh-round-cost-meter-1.0.1.tgz
+dsh plugin --profile desktop add ./dsh-round-cost-meter-1.0.2.tgz
 ```
 
 安装包的 SHA-256 记录在 `dist/SHA256SUMS.txt`。安装完成后重新启动 DSH（或让 DSH 重新加载 profile）即可。
@@ -94,6 +94,8 @@ dsh plugin --profile desktop add github:guojun-wu/dsh-round-cost-meter
 
 ### 默认单价
 
+内置默认价格按**模型 ID** 匹配，因此无论是 `deepseek-official`（API Key）还是 `deepseek-account`（DeepSeek 账号登录）路由，`deepseek-flash` 等模型都会正常计价。配置了 `provider/model` 精确单价时优先使用精确单价；只写模型名（如 `deepseek-flash`）则作为所有未单独配置的 provider 的回退规则。
+
 每百万 Token，单位：人民币元。
 
 | 模型 ID | 时段 | 缓存命中输入 | 未命中输入 | 输出 |
@@ -114,7 +116,7 @@ dsh plugin --profile desktop add github:guojun-wu/dsh-round-cost-meter
   name: dsh-round-cost-meter
   config:
     currency: CNY            # CNY 或 USD；切换后下面的价格都按该币种解释
-    prices:                  # 按路由 "provider/model" 覆盖或新增；每个路由替换整组价格
+    prices:                  # 键可以是 "provider/model"（优先）或只写模型名（跨 provider 回退）；每个键替换整组价格
       custom-provider/custom-model:
         offPeak: { cacheHit: 0.10, cacheMiss: 2.0, output: 8.0 }
         peak: { cacheHit: 0.20, cacheMiss: 4.0, output: 16.0 }
@@ -149,9 +151,9 @@ npm test
 - `index.js`：Host 插件，注册 `tokenCost` 会话投影（`stateVersion: 2`），所有输入/状态/视图均通过 Zod 校验。
 - `pricing.js`：可独立测试的日志折叠、按轮聚合与按分取整逻辑。
 - `client.js`：浏览器模块，向 `conversation.composer.dock` 注册金额按钮和详情对话框，只读取 `tokenCost` 投影。
-- `test/`：20 项自动化测试，覆盖峰谷时段与节假日、官方单价、缓存/输出计费、按轮聚合、半分进位取整、总计等于各轮之和、重试/重复 usage 去重、未定价路由和 Host 投影校验。
+- `test/`：23 项自动化测试，覆盖峰谷时段与节假日、官方单价、跨 provider 模型回退（DeepSeek 账号路由）、精确路由覆盖、缓存/输出计费、按轮聚合、半分进位取整、总计等于各轮之和、重试/重复 usage 去重、未定价路由和 Host 投影校验。
 
-当前版本：`1.0.1`，MIT License。问题与建议请通过本仓库的 Issues 反馈。
+当前版本：`1.0.2`，MIT License。问题与建议请通过本仓库的 Issues 反馈。
 
 ## 收录声明
 

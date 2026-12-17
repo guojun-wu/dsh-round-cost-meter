@@ -190,6 +190,62 @@ test('cache writes are charged at the miss rate and counted once in totals', () 
   assert.equal(view.totalTokens, 180_000);
 });
 
+test('DeepSeek account and other provider routes use model-level fallback prices', () => {
+  const state = {
+    entries: [
+      entry(1, 1, makeUsage(1_000_000, 1_000_000, 1_000_000), {
+        provider: 'deepseek-account', model: 'deepseek-flash',
+      }),
+      entry(2, 1, makeUsage(1_000_000, 1_000_000, 1_000_000), {
+        provider: 'deepseek-account', model: 'deepseek-v4-pro',
+      }),
+      entry(3, 1, makeUsage(1_000_000, 1_000_000, 1_000_000), {
+        provider: 'custom-gateway', model: 'deepseek-flash',
+      }),
+      entry(4, 1, makeUsage(1_000_000, 1_000_000, 1_000_000), {
+        provider: 'custom-gateway', model: 'mystery-model',
+      }),
+    ],
+  };
+  const view = buildCostView(state);
+  assert.equal(view.unpricedCalls, 1);
+  assert.equal(view.turns[0].cost, 5.02);
+  assert.equal(view.turns[1].cost, 18.15);
+  assert.equal(view.turns[2].cost, 5.02);
+  assert.equal(view.turns[3].cost, null);
+});
+
+test('an exact provider/model price overrides the model-level fallback', () => {
+  const state = {
+    entries: [
+      entry(1, 1, makeUsage(1_000_000, 1_000_000, 1_000_000), {
+        provider: 'custom-gateway', model: 'deepseek-flash',
+      }),
+      entry(2, 1, makeUsage(1_000_000, 1_000_000, 1_000_000), {
+        provider: 'deepseek-account', model: 'deepseek-flash',
+      }),
+    ],
+  };
+  const view = buildCostView(state, {
+    prices: {
+      // Bare model rule: applies to providers without an exact route price.
+      'deepseek-flash': {
+        offPeak: { cacheHit: 0, cacheMiss: 1, output: 1 },
+        peak: { cacheHit: 0, cacheMiss: 1, output: 1 },
+      },
+      // Exact route rule wins for this provider.
+      'custom-gateway/deepseek-flash': {
+        offPeak: { cacheHit: 0.1, cacheMiss: 2, output: 8 },
+        peak: { cacheHit: 0.1, cacheMiss: 2, output: 8 },
+      },
+    },
+  });
+  assert.equal(view.unpricedCalls, 0);
+  assert.equal(view.turns[0].cost, 10.1);
+  assert.equal(view.turns[1].cost, 2);
+  assert.equal(view.totalCost, 12.1);
+});
+
 test('USD defaults are used when the configured currency is USD', () => {
   const offPeak = buildCostView({
     entries: [entry(1, 1, makeUsage(1_000_000, 1_000_000, 1_000_000))],
