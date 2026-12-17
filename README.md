@@ -33,7 +33,8 @@ dsh plugin --profile desktop add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round
 
 - `gcore.jsdelivr.net`：`https://gcore.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
 - `testingcf.jsdelivr.net`：`https://testingcf.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
-- `ghproxy.net`：`https://ghproxy.net/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
+- `gh-proxy.com`：`https://gh-proxy.com/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
+- `gh-proxy.org`：`https://gh-proxy.org/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
 
 也可以先手动下载 `dsh-round-cost-meter-1.0.1.tgz`，再执行本地安装：
 
