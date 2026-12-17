@@ -1,0 +1,63 @@
+{
+  "name": "dsh-round-cost-meter",
+  "version": "1.0.0",
+  "description": "Per-round and session-total token cost meter for DeepSeek Harness, shown as a compact ¥ amount under the composer.",
+  "license": "MIT",
+  "author": "Guojun Wu",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "token",
+    "cost",
+    "billing",
+    "usage",
+    "ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guojun-wu/dsh-round-cost-meter.git"
+  },
+  "homepage": "https://github.com/guojun-wu/dsh-round-cost-meter#readme",
+  "bugs": {
+    "url": "https://github.com/guojun-wu/dsh-round-cost-meter/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "pricing.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

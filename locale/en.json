@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Token cost meter",
+    "description": "Shows the estimated total cost of the current session below the composer as a bare amount. Open it to see each conversation round's combined token usage and cost. Each round is rounded to cents and the total is the sum of the rounded rounds. Defaults to DeepSeek's official list prices with peak and off-peak rates, and supports a different currency, per-route prices, and holidays. Calls without a configured price are marked unpriced and excluded from the total."
+  }
+}
