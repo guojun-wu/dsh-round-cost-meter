@@ -17,7 +17,33 @@
 
 要求已安装可用的 DSH，版本满足 `^0.3.0-rc.2`（已在 `0.3.0-rc.2`、`0.3.0-rc.3` 上验证）。
 
-### 从 GitHub 安装（当前方式）
+### 方式一：CDN 自包含安装包（推荐中国大陆用户）
+
+如果 GitHub 在你的网络下无法访问，可以直接从 jsDelivr 安装**自包含 tarball**。包内已经带有唯一依赖 `zod`，安装过程不需要访问 GitHub 或 npm registry，也不需要 npm 账号或构建脚本授权。
+
+```sh
+# 默认 Web profile
+dsh plugin --profile web add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz
+
+# 桌面版 Desktop profile
+dsh plugin --profile desktop add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz
+```
+
+如果 `cdn.jsdelivr.net` 也不可用，可以把域名换成下面任一镜像（文件相同）：
+
+- `gcore.jsdelivr.net`：`https://gcore.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
+- `testingcf.jsdelivr.net`：`https://testingcf.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
+- `ghproxy.net`：`https://ghproxy.net/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.1/dist/dsh-round-cost-meter-1.0.1.tgz`
+
+也可以先手动下载 `dsh-round-cost-meter-1.0.1.tgz`，再执行本地安装：
+
+```sh
+dsh plugin --profile desktop add ./dsh-round-cost-meter-1.0.1.tgz
+```
+
+安装包的 SHA-256 记录在 `dist/SHA256SUMS.txt`。安装完成后重新启动 DSH（或让 DSH 重新加载 profile）即可。
+
+### 方式二：从 GitHub 安装（网络可访问 GitHub 时）
 
 在终端执行（桌面版把 `web` 改为 `desktop`，或换成你自己的 profile 名）：
 
@@ -30,11 +56,11 @@ dsh plugin --profile web add github:guojun-wu/dsh-round-cost-meter
 dsh plugin --profile desktop add github:guojun-wu/dsh-round-cost-meter
 ```
 
-安装完成后重新启动 DSH（或让 DSH 重新加载 profile）。插件的 Host 依赖只有 `zod@4.6.6`，由 DSH 的 pnpm 在安装时自动获取；仓库是纯 JavaScript，无需构建步骤，也不需要授权构建脚本。
+安装完成后重新启动 DSH（或让 DSH 重新加载 profile）。从 GitHub 源码安装时，Host 依赖 `zod@4.6.6` 由 DSH 的 pnpm 在安装时自动获取；仓库是纯 JavaScript，无需构建步骤，也不需要授权构建脚本。
 
 ### 通过插件索引安装
 
-仓库带有 `dsh-plugin` GitHub topic，会被扫描该 topic 的社区插件索引发现。如果你的 DSH 安装了 **DSH Plugin Hub** 等插件市场，可以在索引同步后搜索 “Token 计费器” 或 `dsh-round-cost-meter`。DSH 官方核心不内置任何默认市场；是否上架第三方索引取决于其同步周期。请以本仓库 README 的 GitHub 安装命令为准。
+仓库带有 `dsh-plugin` GitHub topic，并已向 [DSH Plugin Hub](https://dsh-plugin.org/) 提交收录申请，会被社区插件目录发现。DSH 官方核心不内置任何默认市场，第三方目录的收录状态以站点为准。**目前尚未发布 npm 包**，因此如果某个插件市场只接受 npm 包名一键安装，请使用上面的 CDN tarball 或 GitHub 安装命令。
 
 ## 使用
 
@@ -124,7 +150,7 @@ npm test
 - `client.js`：浏览器模块，向 `conversation.composer.dock` 注册金额按钮和详情对话框，只读取 `tokenCost` 投影。
 - `test/`：20 项自动化测试，覆盖峰谷时段与节假日、官方单价、缓存/输出计费、按轮聚合、半分进位取整、总计等于各轮之和、重试/重复 usage 去重、未定价路由和 Host 投影校验。
 
-当前版本：`1.0.0`，MIT License。问题与建议请通过本仓库的 Issues 反馈。
+当前版本：`1.0.1`，MIT License。问题与建议请通过本仓库的 Issues 反馈。
 
 ## 收录声明
 

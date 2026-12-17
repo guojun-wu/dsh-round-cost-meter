@@ -1,6 +1,6 @@
 {
   "name": "dsh-round-cost-meter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Per-round and session-total token cost meter for DeepSeek Harness, shown as a compact ¥ amount under the composer.",
   "license": "MIT",
   "author": "Guojun Wu",
@@ -48,6 +48,9 @@
   "dependencies": {
     "zod": "4.6.6"
   },
+  "bundledDependencies": [
+    "zod"
+  ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
