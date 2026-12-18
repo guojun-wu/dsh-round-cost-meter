@@ -17,34 +17,50 @@
 
 要求已安装可用的 DSH，版本满足 `^0.3.0-rc.2`（已在 `0.3.0-rc.2`、`0.3.0-rc.3` 上验证）。
 
-### 方式一：CDN 自包含安装包（推荐中国大陆用户）
+### 方式一：npm（推荐）
+
+已发布到 npm 官方源：[dsh-round-cost-meter](https://www.npmjs.com/package/dsh-round-cost-meter)。
+
+```sh
+# Web profile
+dsh plugin --profile web add dsh-round-cost-meter
+
+# Desktop profile
+dsh plugin --profile desktop add dsh-round-cost-meter
+```
+
+也可以指定版本：`dsh plugin --profile desktop add dsh-round-cost-meter@1.0.3`。如果 npm 官方源在你的网络下较慢，可以在命令末尾加 `--registry=https://registry.npmmirror.com`（同步可能有延迟）。
+
+安装完成后重新启动 DSH（或让 DSH 重新加载 profile）。npm 包已内置唯一依赖 `zod`，不需要单独下载依赖或授权构建脚本。
+
+### 方式二：CDN 自包含安装包（无法访问 npm/GitHub 时）
 
 如果 GitHub 在你的网络下无法访问，可以直接从 jsDelivr 安装**自包含 tarball**。包内已经带有唯一依赖 `zod`，安装过程不需要访问 GitHub 或 npm registry，也不需要 npm 账号或构建脚本授权。
 
 ```sh
 # 默认 Web profile
-dsh plugin --profile web add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz
+dsh plugin --profile web add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.3/dist/dsh-round-cost-meter-1.0.3.tgz
 
 # 桌面版 Desktop profile
-dsh plugin --profile desktop add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz
+dsh plugin --profile desktop add https://cdn.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.3/dist/dsh-round-cost-meter-1.0.3.tgz
 ```
 
 如果 `cdn.jsdelivr.net` 也不可用，可以把域名换成下面任一镜像（文件相同）：
 
-- `gcore.jsdelivr.net`：`https://gcore.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz`
-- `testingcf.jsdelivr.net`：`https://testingcf.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz`
-- `gh-proxy.com`：`https://gh-proxy.com/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz`
-- `gh-proxy.org`：`https://gh-proxy.org/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.2/dist/dsh-round-cost-meter-1.0.2.tgz`
+- `gcore.jsdelivr.net`：`https://gcore.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.3/dist/dsh-round-cost-meter-1.0.3.tgz`
+- `testingcf.jsdelivr.net`：`https://testingcf.jsdelivr.net/gh/guojun-wu/dsh-round-cost-meter@v1.0.3/dist/dsh-round-cost-meter-1.0.3.tgz`
+- `gh-proxy.com`：`https://gh-proxy.com/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.3/dist/dsh-round-cost-meter-1.0.3.tgz`
+- `gh-proxy.org`：`https://gh-proxy.org/https://raw.githubusercontent.com/guojun-wu/dsh-round-cost-meter/v1.0.3/dist/dsh-round-cost-meter-1.0.3.tgz`
 
-也可以先手动下载 `dsh-round-cost-meter-1.0.2.tgz`，再执行本地安装：
+也可以先手动下载 `dsh-round-cost-meter-1.0.3.tgz`，再执行本地安装：
 
 ```sh
-dsh plugin --profile desktop add ./dsh-round-cost-meter-1.0.2.tgz
+dsh plugin --profile desktop add ./dsh-round-cost-meter-1.0.3.tgz
 ```
 
 安装包的 SHA-256 记录在 `dist/SHA256SUMS.txt`。安装完成后重新启动 DSH（或让 DSH 重新加载 profile）即可。
 
-### 方式二：从 GitHub 安装（网络可访问 GitHub 时）
+### 方式三：从 GitHub 安装（网络可访问 GitHub 时）
 
 在终端执行（桌面版把 `web` 改为 `desktop`，或换成你自己的 profile 名）：
 
@@ -61,7 +77,7 @@ dsh plugin --profile desktop add github:guojun-wu/dsh-round-cost-meter
 
 ### 通过插件索引安装
 
-仓库带有 `dsh-plugin` GitHub topic，并已向 [DSH Plugin Hub](https://dsh-plugin.org/) 提交收录申请，会被社区插件目录发现。DSH 官方核心不内置任何默认市场，第三方目录的收录状态以站点为准。**目前尚未发布 npm 包**，因此如果某个插件市场只接受 npm 包名一键安装，请使用上面的 CDN tarball 或 GitHub 安装命令。
+仓库带有 `dsh-plugin` GitHub topic，并已向 [DSH Plugin Hub](https://dsh-plugin.org/) 提交收录申请，会被社区插件目录发现。DSH 官方核心不内置任何默认市场，第三方目录的收录状态以站点为准。npm 包 `dsh-round-cost-meter` 已经发布，支持 npm 源的目录在同步后即可按包名安装。
 
 ## 使用
 
@@ -153,7 +169,7 @@ npm test
 - `client.js`：浏览器模块，向 `conversation.composer.dock` 注册金额按钮和详情对话框，只读取 `tokenCost` 投影。
 - `test/`：23 项自动化测试，覆盖峰谷时段与节假日、官方单价、跨 provider 模型回退（DeepSeek 账号路由）、精确路由覆盖、缓存/输出计费、按轮聚合、半分进位取整、总计等于各轮之和、重试/重复 usage 去重、未定价路由和 Host 投影校验。
 
-当前版本：`1.0.2`，MIT License。问题与建议请通过本仓库的 Issues 反馈。
+当前版本：`1.0.3`，MIT License。问题与建议请通过本仓库的 Issues 反馈。
 
 ## 收录声明
 

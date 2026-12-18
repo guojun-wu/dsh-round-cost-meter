@@ -1,6 +1,6 @@
 {
   "name": "dsh-round-cost-meter",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Per-round and session-total token cost meter for DeepSeek Harness, shown as a compact ¥ amount under the composer.",
   "license": "MIT",
   "author": "Guojun Wu",
